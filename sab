@@ -1,0 +1,219 @@
+-- SAFE GAME LOAD
+if not game:IsLoaded() then
+	game.Loaded:Wait()
+end
+
+------------------------------------------------
+-- SERVICES
+------------------------------------------------
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+------------------------------------------------
+-- CLEAN OLD GUIS
+------------------------------------------------
+pcall(function()
+	if parent:FindFirstChild("PoseriaHub") then
+		parent.PoseriaHub:Destroy()
+	end
+	if parent:FindFirstChild("PoseriaLoaderTemp") then
+		parent.PoseriaLoaderTemp:Destroy()
+	end
+	if parent:FindFirstChild("FeatureLoaderTemp") then
+		parent.FeatureLoaderTemp:Destroy()
+	end
+end)
+
+------------------------------------------------
+-- SLIDE LOADER FUNCTION
+------------------------------------------------
+local function slideLoader(text, duration, name)
+	local gui = Instance.new("ScreenGui", parent)
+	gui.Name = name or "LoaderTemp"
+
+	local frame = Instance.new("Frame", gui)
+	frame.Size = UDim2.new(0,260,0,60)
+	frame.Position = UDim2.new(0.5,-130,0,-80)
+	frame.BackgroundColor3 = Color3.fromRGB(20,20,25)
+	Instance.new("UICorner", frame).CornerRadius = UDim.new(0,12)
+
+	local label = Instance.new("TextLabel", frame)
+	label.Size = UDim2.new(1,0,0,25)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 13
+	label.TextColor3 = Color3.fromRGB(200,150,255)
+
+	local timer = Instance.new("TextLabel", frame)
+	timer.Size = UDim2.new(1,0,0,20)
+	timer.Position = UDim2.new(0,0,0,25)
+	timer.BackgroundTransparency = 1
+	timer.Font = Enum.Font.Gotham
+	timer.TextSize = 12
+	timer.TextColor3 = Color3.fromRGB(180,180,200)
+
+	local barBG = Instance.new("Frame", frame)
+	barBG.Size = UDim2.new(0.85,0,0,6)
+	barBG.Position = UDim2.new(0.075,0,1,-12)
+	barBG.BackgroundColor3 = Color3.fromRGB(40,40,50)
+	Instance.new("UICorner", barBG).CornerRadius = UDim.new(1,0)
+
+	local bar = Instance.new("Frame", barBG)
+	bar.Size = UDim2.new(0,0,1,0)
+	bar.BackgroundColor3 = Color3.fromRGB(170,0,255)
+	Instance.new("UICorner", bar).CornerRadius = UDim.new(1,0)
+
+	-- Slide Down
+	TweenService:Create(frame,TweenInfo.new(0.4),{
+		Position = UDim2.new(0.5,-130,0,20)
+	}):Play()
+
+	-- Fill
+	TweenService:Create(bar,TweenInfo.new(duration,Enum.EasingStyle.Linear),{
+		Size = UDim2.new(1,0,1,0)
+	}):Play()
+
+	for i = duration,0,-1 do
+		timer.Text = i.."s"
+		task.wait(1)
+	end
+
+	TweenService:Create(frame,TweenInfo.new(0.4),{
+		Position = UDim2.new(0.5,-130,0,-80)
+	}):Play()
+
+	task.wait(0.4)
+	gui:Destroy()
+end
+
+------------------------------------------------
+-- START 60 SECOND LOADER
+------------------------------------------------
+slideLoader("Loading Poseria Hub...",60,"PoseriaLoaderTemp")
+
+------------------------------------------------
+-- MAIN GUI
+------------------------------------------------
+local gui = Instance.new("ScreenGui", parent)
+gui.Name = "PoseriaHub"
+gui.ResetOnSpawn = false
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0,330,0,300)
+main.Position = UDim2.new(0.5,-165,0.5,-150)
+main.BackgroundColor3 = Color3.fromRGB(15,15,20)
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0,20)
+Instance.new("UIStroke", main).Color = Color3.fromRGB(170,0,255)
+
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1,0,0,40)
+title.BackgroundTransparency = 1
+title.Text = "Poseria Hub"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.TextColor3 = Color3.fromRGB(200,150,255)
+
+------------------------------------------------
+-- SMALL P BUTTON (SHOW/HIDE)
+------------------------------------------------
+local pButton = Instance.new("TextButton", gui)
+pButton.Size = UDim2.new(0,35,0,35)
+pButton.Position = UDim2.new(0,10,0.5,-17)
+pButton.Text = "P"
+pButton.Font = Enum.Font.GothamBold
+pButton.TextSize = 18
+pButton.BackgroundColor3 = Color3.fromRGB(170,0,255)
+pButton.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", pButton).CornerRadius = UDim.new(1,0)
+
+local visible = true
+pButton.MouseButton1Click:Connect(function()
+	visible = not visible
+	main.Visible = visible
+end)
+
+------------------------------------------------
+-- USERNAME SEARCH
+------------------------------------------------
+local searchBox = Instance.new("TextBox", main)
+searchBox.Size = UDim2.new(0.9,0,0,35)
+searchBox.Position = UDim2.new(0.05,0,0,50)
+searchBox.PlaceholderText = "Search Username..."
+searchBox.Text = ""
+searchBox.Font = Enum.Font.Gotham
+searchBox.TextSize = 14
+searchBox.BackgroundColor3 = Color3.fromRGB(25,25,30)
+searchBox.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", searchBox).CornerRadius = UDim.new(0,10)
+
+searchBox.FocusLost:Connect(function(enter)
+	if enter and searchBox.Text ~= "" then
+		print("Searching for:", searchBox.Text)
+	end
+end)
+
+------------------------------------------------
+-- TOGGLE CREATOR (UI ONLY)
+------------------------------------------------
+local function createToggle(text, order)
+
+	local holder = Instance.new("Frame", main)
+	holder.Size = UDim2.new(0.9,0,0,45)
+	holder.Position = UDim2.new(0.05,0,0,95 + (order * 50))
+	holder.BackgroundColor3 = Color3.fromRGB(25,25,30)
+	Instance.new("UICorner", holder).CornerRadius = UDim.new(0,12)
+
+	local label = Instance.new("TextLabel", holder)
+	label.Size = UDim2.new(0.6,0,1,0)
+	label.Position = UDim2.new(0.05,0,0,0)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.Font = Enum.Font.Gotham
+	label.TextSize = 14
+	label.TextColor3 = Color3.new(1,1,1)
+	label.TextXAlignment = Enum.TextXAlignment.Left
+
+	local toggle = Instance.new("TextButton", holder)
+	toggle.Size = UDim2.new(0,45,0,22)
+	toggle.Position = UDim2.new(1,-60,0.5,-11)
+	toggle.BackgroundColor3 = Color3.fromRGB(60,60,70)
+	toggle.Text = ""
+	Instance.new("UICorner", toggle).CornerRadius = UDim.new(1,0)
+
+	local circle = Instance.new("Frame", toggle)
+	circle.Size = UDim2.new(0,18,0,18)
+	circle.Position = UDim2.new(0,2,0.5,-9)
+	circle.BackgroundColor3 = Color3.fromRGB(200,200,200)
+	Instance.new("UICorner", circle).CornerRadius = UDim.new(1,0)
+
+	local enabled = false
+
+	toggle.MouseButton1Click:Connect(function()
+		if not enabled then
+			slideLoader(text.." Enabling...",4,"FeatureLoaderTemp")
+		end
+
+		enabled = not enabled
+
+		TweenService:Create(toggle,TweenInfo.new(0.2),{
+			BackgroundColor3 = enabled and Color3.fromRGB(170,0,255)
+				or Color3.fromRGB(60,60,70)
+		}):Play()
+
+		TweenService:Create(circle,TweenInfo.new(0.2),{
+			Position = enabled and UDim2.new(1,-20,0.5,-9)
+				or UDim2.new(0,2,0.5,-9)
+		}):Play()
+	end)
+end
+
+------------------------------------------------
+-- FEATURE UI TOGGLES
+------------------------------------------------
+createToggle("FREEZE TRADE",0)
+createToggle("AUTO ACCEPT",1)
+createToggle("FAST TRADE",2)
